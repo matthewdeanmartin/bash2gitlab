@@ -30,7 +30,6 @@ __dependencies__ = [
     "rtoml>=0.14.0; python_version >= '3.15'",
     "rtoml>=0.5.0; python_version < '3.14'",
     "urllib3>=2.0.0",
-    "orjson>=3.10.8",
     "certifi>=2025.8.3",
     "pluggy>=1.0.0",
     "python-gitlab>=1.0.0",

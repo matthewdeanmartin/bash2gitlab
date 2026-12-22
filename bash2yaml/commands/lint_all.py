@@ -47,7 +47,7 @@ from functools import partial
 from pathlib import Path
 from urllib import error, request
 
-import orjson as json
+import json
 
 from bash2yaml.utils.utils import short_path
 
@@ -146,8 +146,7 @@ def post_json(
         URLError / HTTPError on network issues (logged and re-raised).
         ValueError if response cannot be parsed as JSON.
     """
-    # body = json.dumps(payload).encode("utf-8")
-    body = json.dumps(payload)
+    body = json.dumps(payload).encode("utf-8")
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",

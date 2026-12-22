@@ -4,7 +4,7 @@ import ssl
 from typing import Any
 
 import certifi
-import orjson
+import json
 import urllib3
 from urllib3.util import Retry
 
@@ -98,4 +98,4 @@ def fetch_json(
 
         # JSON is UTF-8 by spec; if you want to honor charset, parse r.headers.
         raw = r.read()
-        return orjson.loads(raw.decode("utf-8"))
+        return json.loads(raw.decode("utf-8"))

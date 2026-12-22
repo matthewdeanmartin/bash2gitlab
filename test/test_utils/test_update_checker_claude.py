@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest import mock
 from unittest.mock import MagicMock
 
-import orjson
+import json
 import pytest
 from packaging import version as _version
 
@@ -136,7 +136,7 @@ class TestCacheOperations:
         cache_file = tmp_path / "valid.json"
 
         test_data = {"key": "value", "number": 42}
-        cache_file.write_text(orjson.dumps(test_data).decode(), encoding="utf-8")
+        cache_file.write_text(json.dumps(test_data), encoding="utf-8")
 
         result = load_cache(cache_file, logger)
         assert result == test_data
@@ -147,14 +147,14 @@ class TestCacheOperations:
         cache_file = tmp_path / "invalid.json"
         cache_file.write_text("invalid json content", encoding="utf-8")
 
-        with pytest.raises(orjson.JSONDecodeError):
+        with pytest.raises(json.JSONDecodeError):
             load_cache(cache_file, logger)
 
     def test_load_cache_non_dict(self, tmp_path):
         """Should return None when JSON is not a dictionary."""
         logger = get_logger(None)
         cache_file = tmp_path / "list.json"
-        cache_file.write_text(orjson.dumps([1, 2, 3]).decode(), encoding="utf-8")
+        cache_file.write_text(json.dumps([1, 2, 3]), encoding="utf-8")
 
         result = load_cache(cache_file, logger)
         assert result is None
@@ -180,7 +180,7 @@ class TestCacheOperations:
         test_data = {"key": "value"}
         save_cache(tmp_path, cache_file, test_data, logger)
 
-        loaded_data = orjson.loads(cache_file.read_text(encoding="utf-8"))
+        loaded_data = json.loads(cache_file.read_text(encoding="utf-8"))
         assert loaded_data["key"] == "value"
         assert "last_check" in loaded_data
         assert isinstance(loaded_data["last_check"], (int, float))
@@ -193,7 +193,7 @@ class TestCacheOperations:
         # Create cache with recent timestamp
         current_time = time.time()
         cache_data = {"last_check": current_time - 100, "data": "test"}
-        cache_file.write_text(orjson.dumps(cache_data).decode(), encoding="utf-8")
+        cache_file.write_text(json.dumps(cache_data), encoding="utf-8")
 
         # Should be fresh with 200s TTL
         assert is_fresh(cache_file, 200, logger) is True
@@ -208,7 +208,7 @@ class TestCacheOperations:
 
         # Create cache without last_check
         cache_data = {"data": "test"}
-        cache_file.write_text(orjson.dumps(cache_data).decode(), encoding="utf-8")
+        cache_file.write_text(json.dumps(cache_data), encoding="utf-8")
 
         # Should use file mtime - file is fresh since just created
         assert is_fresh(cache_file, 60, logger) is True
@@ -505,7 +505,7 @@ class TestCheckForUpdates:
         cache_dir = tmp_path
         cache_file = tmp_path / "test-package_cache.json"
         cache_data = {"last_check": time.time(), "latest_stable": "2.0.0", "latest_dev": None, "current_yanked": False}
-        cache_file.write_text(orjson.dumps(cache_data).decode())
+        cache_file.write_text(json.dumps(cache_data))
 
         with mock.patch("bash2yaml.utils.update_checker.cache_paths", return_value=(cache_dir, cache_file)):
             result = check_for_updates("test-package", "1.0.0", logger)
@@ -534,7 +534,7 @@ class TestCheckForUpdates:
         assert "2.1.0.dev1" in result
 
         # Cache should be populated
-        cache_data = orjson.loads(cache_file.read_text())
+        cache_data = json.loads(cache_file.read_text())
         assert cache_data["latest_stable"] == "2.0.0"
         assert cache_data["latest_dev"] == "2.1.0.dev1"
 
@@ -667,7 +667,7 @@ class TestEdgeCases:
         # Create file with corrupted JSON
         cache_file.write_text("{ incomplete json")
 
-        with pytest.raises(orjson.JSONDecodeError):
+        with pytest.raises(json.JSONDecodeError):
             load_cache(cache_file, logger)
 
     def test_extremely_large_cache_ttl(self, tmp_path):
@@ -678,7 +678,7 @@ class TestEdgeCases:
         # Create old cache
         old_time = time.time() - 1000
         cache_data = {"last_check": old_time}
-        cache_file.write_text(orjson.dumps(cache_data).decode())
+        cache_file.write_text(json.dumps(cache_data))
 
         # Very large TTL should make it fresh
         assert is_fresh(cache_file, 999999, logger) is True
@@ -690,7 +690,7 @@ class TestEdgeCases:
 
         # Create fresh cache
         cache_data = {"last_check": time.time()}
-        cache_file.write_text(orjson.dumps(cache_data).decode())
+        cache_file.write_text(json.dumps(cache_data))
 
         # Negative TTL should always be stale
         assert is_fresh(cache_file, -1, logger) is False
@@ -807,7 +807,7 @@ def test_check_updates_package_not_found(tmp_path):
     assert result is None
 
     # Should cache the error
-    error_cache = orjson.loads(cache_file.read_text())
+    error_cache = json.loads(cache_file.read_text())
     assert error_cache["error"] == "not_found"
 
 
@@ -826,7 +826,7 @@ def test_check_updates_network_error(tmp_path):
     assert result is None
 
     # Should cache the error
-    error_cache = orjson.loads(cache_file.read_text())
+    error_cache = json.loads(cache_file.read_text())
     assert error_cache["error"] == "network"
 
 
@@ -892,7 +892,7 @@ class TestBackgroundUpdates:
 
         # Create fresh cache
         cache_data = {"last_check": time.time(), "latest_stable": "2.0.0", "latest_dev": None, "current_yanked": False}
-        cache_file.write_text(orjson.dumps(cache_data).decode())
+        cache_file.write_text(json.dumps(cache_data))
 
         import bash2yaml.utils.update_checker as update_checker
 
@@ -918,7 +918,7 @@ class TestBackgroundUpdates:
             "latest_dev": None,
             "current_yanked": False,
         }
-        cache_file.write_text(orjson.dumps(cache_data).decode())
+        cache_file.write_text(json.dumps(cache_data))
 
         thread_started = False
         _original_thread = threading.Thread

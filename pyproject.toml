@@ -20,7 +20,6 @@ dependencies = [
     "rtoml>=0.14.0; python_version >= '3.15'",
     "rtoml>=0.5.0; python_version < '3.14'",
     "urllib3>=2.0.0",
-    "orjson>=3.10.8",
     "certifi>=2025.8.3",
     # "rapidyaml==0.9.0", # API too radically different to use yet.
 
@@ -141,8 +140,7 @@ dev = [
     "linkcheckmd>=1.4.0",
     "codespell>=2.2.6",
     "pyenchant>=3.2.2",
-    "keepachangelog-manager-fork[fast]>=6.8.0; python_version < '3.15'",
-    "keepachangelog-manager-fork[stdlib]>=6.8.0; python_version >= '3.15'",
+    "keepachangelog-manager-fork>=6.11.1",
 ]
 
 [tool.uv]

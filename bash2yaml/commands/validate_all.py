@@ -9,7 +9,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-import orjson
+import json
 
 from bash2yaml.utils.terminal_colors import Colors
 from bash2yaml.utils.validate_pipeline import GitLabCIValidator, ValidationResult, validate_gitlab_ci_yaml
@@ -80,7 +80,7 @@ def write_results_to_output(results: list[ValidationResult], output_path: Path) 
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output_path, "w", encoding="utf-8") as f:
-        f.write(orjson.dumps(output_data).decode())
+        f.write(json.dumps(output_data, ensure_ascii=False))
 
 
 def print_validation_summary(results: list[ValidationResult]) -> None:

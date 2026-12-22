@@ -9,7 +9,7 @@ from typing import Any, Literal
 from urllib.parse import quote_plus
 
 import certifi
-import orjson  # Using orjson for JSON operations as in the helper
+import json
 import urllib3
 from packaging.version import InvalidVersion, Version
 from ruamel.yaml import YAML
@@ -33,7 +33,7 @@ class SimpleResponse:
         """Parse response data as JSON."""
         if not self.data:
             return None
-        return orjson.loads(self.data)
+        return json.loads(self.data)
 
 
 @dataclass(frozen=True)
@@ -536,5 +536,4 @@ def analyses_to_json(analyses: list[IncludeAnalysis]) -> str:
             return list(o)
         raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
 
-    # Use orjson for performance, returns bytes so we decode to string.
-    return orjson.dumps(analyses, default=encode, option=orjson.OPT_INDENT_2).decode("utf-8")
+    return json.dumps(analyses, default=encode, indent=2, ensure_ascii=False)

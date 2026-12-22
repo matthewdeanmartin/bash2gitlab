@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import jsonschema
-import orjson as json
+import json
 import ruamel.yaml
 
 logger = logging.getLogger(__name__)
@@ -102,7 +102,7 @@ class GitLabCIValidator:
         try:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
             with open(self.cache_file, "w", encoding="utf-8") as f:
-                f.write(json.dumps(schema).decode())
+                f.write(json.dumps(schema, ensure_ascii=False))
         except OSError as e:
             logger.warning(f"Failed to save schema to cache: {e}")
 

@@ -35,7 +35,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib import error
 
-import orjson as json
+import json
 from packaging import version as _version
 
 __all__ = [
@@ -226,7 +226,7 @@ def save_cache(cache_dir: Path, cache_file: Path, payload: dict, logger: logging
     logger.debug(f"Created cache directory: {cache_dir}")
 
     body = {"last_check": time.time(), **payload}
-    cache_content = json.dumps(body).decode()
+    cache_content = json.dumps(body)
 
     cache_file.write_text(cache_content, encoding="utf-8")
     logger.debug(f"Wrote {len(cache_content)} bytes to cache file")
