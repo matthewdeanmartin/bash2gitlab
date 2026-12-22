@@ -297,7 +297,7 @@ exclude = [
 convention = "google"
 
 [tool.scriv]
-version = "literal: pyproject.toml: tool.poetry.version"
+version = "literal: pyproject.toml: project.version"
 format = "md"
 main_branches = "master, main, develop, dev"
 

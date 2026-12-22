@@ -125,9 +125,6 @@ full-check: mypy test pylint bandit update-schema
 
 check: mypy test pylint bandit update-schema
 
-#.PHONY: publish_test
-#publish_test:
-#	rm -rf dist && poetry version minor && poetry build && twine upload -r testpypi dist/*
 
 .PHONY: publish
 publish: test
