@@ -86,6 +86,12 @@ all = [
 
 [dependency-groups]
 dev = [
+    # Formatters and build tools that make targets and scripts call directly.
+    "black",
+    "coderoller",
+    "hatch",
+    "isort",
+
     "dont-be-lazy>=0.1.2",
     "pydoc-fork>=3.0.0",
 
